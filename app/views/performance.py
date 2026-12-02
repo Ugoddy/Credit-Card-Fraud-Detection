@@ -68,7 +68,7 @@ with a:
                   annotation_text=f"lowest cost @ {best['threshold']:.2f}", annotation_position="bottom right")
     fig.update_yaxes(tickprefix="$", title="cost")
     fig.update_xaxes(title="threshold")
-    st.plotly_chart(style_fig(fig, 390).update_layout(title="Business cost curve"), use_container_width=True)
+    st.plotly_chart(style_fig(fig, 390).update_layout(title="Business cost curve"), width="stretch")
     st.caption(f"With reviews at **${review_cost}/alert**, the cheapest threshold is **{best['threshold']:.2f}** "
                f"(total {money(best['total cost $'])}). Your current setting costs {money(total_cost)}.")
 with b:
@@ -79,7 +79,7 @@ with b:
                                colorscale=[[0, "#F7F9FC"], [1, LEGIT]]))
     fig.update_yaxes(autorange="reversed")
     st.plotly_chart(style_fig(fig, 390, legend=False).update_layout(title="Confusion matrix"),
-                    use_container_width=True)
+                    width="stretch")
 
 c, d = st.columns(2)
 with c:
@@ -89,14 +89,14 @@ with c:
     fig.add_trace(go.Scatter(x=[recall], y=[precision], mode="markers", name="current threshold",
                              marker=dict(color=FRAUD, size=14, line=dict(color="white", width=2))))
     fig.update_xaxes(title="recall", range=[0, 1.02]); fig.update_yaxes(title="precision", range=[0, 1.05])
-    st.plotly_chart(style_fig(fig, 370).update_layout(title="Precision–recall curve"), use_container_width=True)
+    st.plotly_chart(style_fig(fig, 370).update_layout(title="Precision–recall curve"), width="stretch")
 with d:
     fig = px.histogram(df.assign(score=np.clip(s, 1e-4, 1)), x="score", color="label", nbins=50, log_y=True,
                        barmode="overlay", opacity=.65, color_discrete_map={"Fraud": FRAUD, "Legit": LEGIT},
                        labels={"label": ""})
     fig.add_vline(x=thr, line_dash="dash", line_color="#1F2A44")
     st.plotly_chart(style_fig(fig, 370).update_layout(title="Score distribution (log scale)", yaxis_title="transactions"),
-                    use_container_width=True)
+                    width="stretch")
 
 e, f = st.columns(2)
 with e:
@@ -104,7 +104,7 @@ with e:
     st.markdown("#### Model comparison (validation period)")
     st.dataframe(comp[["model", "pr_auc", "roc_auc", "precision", "recall", "f1", "fraud_amount_caught_pct", "fit_seconds"]]
                  .rename(columns={"fraud_amount_caught_pct": "fraud $ caught"}),
-                 hide_index=True, use_container_width=True,
+                 hide_index=True, width="stretch",
                  column_config={"pr_auc": st.column_config.ProgressColumn("PR-AUC", min_value=0, max_value=1, format="%.3f"),
                                 "fraud $ caught": st.column_config.NumberColumn(format="percent")})
     st.caption("PR-AUC is the headline metric: with 0.6% fraud, ROC-AUC looks great for every model and hides the real differences.")
@@ -113,4 +113,4 @@ with f:
     fig = px.bar(imp, x="importance", y="feature", orientation="h", error_x="std",
                  color_discrete_sequence=[LEGIT])
     st.plotly_chart(style_fig(fig, 420, legend=False).update_layout(
-        title="Permutation importance (drop in PR-AUC)", yaxis_title=None), use_container_width=True)
+        title="Permutation importance (drop in PR-AUC)", yaxis_title=None), width="stretch")

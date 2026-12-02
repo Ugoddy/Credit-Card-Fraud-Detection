@@ -57,7 +57,7 @@ with a:
     counts = scored["risk_level"].value_counts().reindex(["LOW", "MEDIUM", "HIGH"]).fillna(0)
     fig = px.pie(values=counts.values, names=counts.index, hole=.55,
                  color=counts.index, color_discrete_map={"LOW": OK, "MEDIUM": ACCENT, "HIGH": FRAUD})
-    st.plotly_chart(style_fig(fig, 330).update_layout(title="Risk levels"), use_container_width=True)
+    st.plotly_chart(style_fig(fig, 330).update_layout(title="Risk levels"), width="stretch")
 with b:
     flagged = scored[scored["risk_level"] != "LOW"]
     if len(flagged):
@@ -65,7 +65,7 @@ with b:
                          hover_data=["category", "fraud_score"], log_y=True,
                          color_discrete_map={"MEDIUM": ACCENT, "HIGH": FRAUD}, labels={"x": "", "amt": "amount ($)"})
         fig.update_yaxes(dtick=1)
-        st.plotly_chart(style_fig(fig, 330).update_layout(title="Flagged & review transactions"), use_container_width=True)
+        st.plotly_chart(style_fig(fig, 330).update_layout(title="Flagged & review transactions"), width="stretch")
     else:
         st.info("No medium or high risk transactions in this file.")
 
@@ -73,7 +73,7 @@ st.markdown("#### Flagged transactions")
 show = [c for c in [TIMESTAMP, "merchant", "category", "amt", "city", "state", "fraud_score", "risk_level", TARGET]
         if c in scored.columns]
 st.dataframe(scored.loc[scored["risk_level"] != "LOW", show].sort_values("fraud_score", ascending=False),
-             hide_index=True, use_container_width=True,
+             hide_index=True, width="stretch",
              column_config={"amt": st.column_config.NumberColumn("amount", format="$%.2f"),
                             "fraud_score": st.column_config.ProgressColumn("fraud score", min_value=0, max_value=1, format="%.3f")})
 

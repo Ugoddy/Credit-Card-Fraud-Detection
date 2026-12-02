@@ -50,7 +50,7 @@ with st.form("txn"):
         cnt = e2.number_input("Purchases in previous 24h", 0, 50, int(p["cnt"]))
         sum24 = e3.number_input("Spend in previous 24h ($)", 0.0, 50_000.0, float(p["sum24"]), step=50.0)
         ratio = e4.number_input("Amount ÷ card's usual amount", 0.0, 100.0, float(p["ratio"]), step=0.5)
-    submitted = st.form_submit_button("Score transaction", type="primary", use_container_width=True)
+    submitted = st.form_submit_button("Score transaction", type="primary", width="stretch")
 
 lat, lon, pop = CITIES[city]
 # place the merchant `away_km` east of home (1° longitude ≈ 111 km × cos(lat))
@@ -97,7 +97,7 @@ with left:
                          {"range": [cfg["risk_bands"]["medium"] * 100, cfg["threshold"] * 100], "color": "#FDF1DE"},
                          {"range": [cfg["threshold"] * 100, 100], "color": "#FBE3E5"}],
                "threshold": {"line": {"color": "#1F2A44", "width": 3}, "value": cfg["threshold"] * 100}}))
-    st.plotly_chart(style_fig(fig, 300, legend=False), use_container_width=True)
+    st.plotly_chart(style_fig(fig, 300, legend=False), width="stretch")
     action = {"HIGH": "Block & contact cardholder", "MEDIUM": "Step-up verification (OTP)", "LOW": "Approve"}[level]
     st.markdown(f"<div style='text-align:center'><span class='risk-badge' style='background:{risk_color(level)}'>"
                 f"{level} RISK</span><p class='subtle' style='margin-top:10px'>Recommended action: "
@@ -111,6 +111,6 @@ with right:
                            cliponaxis=False))
     lim = max(5.0, float(drops["impact"].abs().max()) * 100 * 1.35)
     fig.update_xaxes(title="score points this factor adds (vs a typical value)", zeroline=True, range=[-lim, lim])
-    st.plotly_chart(style_fig(fig, 340, legend=False).update_layout(title="Why this score?"), use_container_width=True)
+    st.plotly_chart(style_fig(fig, 340, legend=False).update_layout(title="Why this score?"), width="stretch")
     st.caption("Each bar shows how much the fraud probability would fall if that factor were typical "
                "(e.g. a $45 purchase at 2pm). Red factors push the score up.")

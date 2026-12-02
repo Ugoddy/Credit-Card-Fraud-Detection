@@ -53,7 +53,7 @@ fig.update_yaxes(title_text="transactions / day", secondary_y=False, showgrid=Fa
 fig.update_yaxes(title_text="fraud cases / day", secondary_y=True, rangemode="tozero", tickformat=",d",
                  range=[0, daily["fraud"].max() * 1.15 + 1])
 fig.update_yaxes(rangemode="tozero", secondary_y=False)
-st.plotly_chart(style_fig(fig, 360).update_layout(title="Daily volume and fraud"), use_container_width=True)
+st.plotly_chart(style_fig(fig, 360).update_layout(title="Daily volume and fraud"), width="stretch")
 
 left, right = st.columns(2)
 with left:
@@ -67,7 +67,7 @@ with left:
     fig.update_coloraxes(showscale=False)
     fig.update_xaxes(range=[0, cat["fraud_amt"].max() * 1.25])
     st.plotly_chart(style_fig(fig, 430, legend=False).update_layout(title="Fraud losses by merchant category",
-                                                                    yaxis_title=None), use_container_width=True)
+                                                                    yaxis_title=None), width="stretch")
 with right:
     st_rate = df.groupby("state").agg(rate=("is_fraud", "mean"), cases=("is_fraud", "sum"), txns=("amt", "size"))
     st_rate = st_rate.reset_index()
@@ -77,14 +77,14 @@ with right:
     fig.update_coloraxes(colorbar_tickformat=".1%")
     st.plotly_chart(style_fig(fig, 430, legend=False).update_layout(title="Fraud rate by cardholder state",
                                                                     geo=dict(bgcolor="rgba(0,0,0,0)")),
-                    use_container_width=True)
+                    width="stretch")
 
 st.markdown("#### Highest-risk transactions in this period")
 top = (df.sort_values("fraud_score", ascending=False)
          .head(15)[["trans_date_trans_time", "category", "amt", "state", "city", "fraud_score", "label"]]
          .rename(columns={"trans_date_trans_time": "time", "label": "actual"}))
 st.dataframe(
-    top, hide_index=True, use_container_width=True,
+    top, hide_index=True, width="stretch",
     column_config={
         "amt": st.column_config.NumberColumn("amount", format="$%.2f"),
         "fraud_score": st.column_config.ProgressColumn("fraud score", min_value=0, max_value=1, format="%.3f"),

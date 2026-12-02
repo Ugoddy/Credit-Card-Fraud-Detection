@@ -15,7 +15,7 @@ fig = px.imshow(heat * 100, aspect="auto", color_continuous_scale=["#F7F9FC", "#
                 labels=dict(x="hour of day", y="", color="fraud rate %"))
 fig.update_xaxes(dtick=1)
 st.plotly_chart(style_fig(fig, 330, legend=False).update_layout(title="Fraud rate by weekday × hour — fraud spikes after 10pm"),
-                use_container_width=True)
+                width="stretch")
 
 a, b = st.columns(2)
 with a:
@@ -25,14 +25,14 @@ with a:
     ticks = [1, 10, 100, 1000, 10000]
     fig.update_xaxes(tickvals=np.log10(ticks), ticktext=[f"${t:,}" for t in ticks])
     st.plotly_chart(style_fig(fig, 360).update_layout(title="Amount by class (fraud: big-ticket or tiny tests)",
-                                                      yaxis_title="density"), use_container_width=True)
+                                                      yaxis_title="density"), width="stretch")
 with b:
     ab = df.groupby("age_band", observed=True)["is_fraud"].mean().reset_index()
     fig = px.bar(ab, x="age_band", y="is_fraud", color_discrete_sequence=["#E07A5F"],
                  labels={"age_band": "cardholder age", "is_fraud": "fraud rate"})
     fig.update_yaxes(tickformat=".1%")
     st.plotly_chart(style_fig(fig, 360, legend=False).update_layout(title="Fraud rate by cardholder age"),
-                    use_container_width=True)
+                    width="stretch")
 
 st.markdown("#### Card velocity — compromised cards get hit in bursts")
 v = df.copy()
@@ -48,7 +48,7 @@ for col, container in [("24h spend bucket", c1), ("prior txns (24h)", c2)]:
     fig.update_yaxes(tickformat=".0%", title="fraud rate")
     fig.update_traces(textposition="outside", cliponaxis=False)
     container.plotly_chart(style_fig(fig, 360, legend=False).update_layout(
-        title=f"Fraud rate by {col}", coloraxis_showscale=False), use_container_width=True)
+        title=f"Fraud rate by {col}", coloraxis_showscale=False), width="stretch")
 
 st.markdown("#### Where fraudulent purchases happened")
 fr = df[df["is_fraud"] == 1]
@@ -56,4 +56,4 @@ fig = px.scatter_geo(fr, lat="merch_lat", lon="merch_long", scope="usa", size="a
                      color="category", hover_data={"amt": ":$.2f", "city": True, "state": True},
                      opacity=.7)
 st.plotly_chart(style_fig(fig, 480).update_layout(legend=dict(orientation="v", x=1.01, y=1, xanchor="left")),
-                use_container_width=True)
+                width="stretch")
