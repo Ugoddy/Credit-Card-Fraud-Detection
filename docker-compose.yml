@@ -16,7 +16,8 @@ services:
     restart: unless-stopped
 
   dashboard:
-    image: fraud-detection:latest
+    image: fraud-detection:latest   # same image the api service builds
+    pull_policy: never              # never look for it on Docker Hub
     container_name: fraud-dashboard
     command: ["streamlit", "run", "app/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
     environment:
