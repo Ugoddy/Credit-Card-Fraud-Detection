@@ -45,7 +45,7 @@ for col, container in [("24h spend bucket", c1), ("prior txns (24h)", c2)]:
     g = v.groupby(col, observed=True).agg(rate=("is_fraud", "mean"), txns=("amt", "size")).reset_index()
     fig = px.bar(g, x=col, y="rate", text=g["txns"].map(lambda n: f"{n:,} txns"),
                  color="rate", color_continuous_scale=["#9DB7D5", "#F2A541", FRAUD])
-    fig.update_yaxes(tickformat=".0%", title="fraud rate")
+    fig.update_yaxes(tickformat=".1%", title="fraud rate")
     fig.update_traces(textposition="outside", cliponaxis=False)
     container.plotly_chart(style_fig(fig, 360, legend=False).update_layout(
         title=f"Fraud rate by {col}", coloraxis_showscale=False), width="stretch")
@@ -55,5 +55,8 @@ fr = df[df["is_fraud"] == 1]
 fig = px.scatter_geo(fr, lat="merch_lat", lon="merch_long", scope="usa", size="amt", size_max=16,
                      color="category", hover_data={"amt": ":$.2f", "city": True, "state": True},
                      opacity=.7)
-st.plotly_chart(style_fig(fig, 480).update_layout(legend=dict(orientation="v", x=1.01, y=1, xanchor="left")),
-                width="stretch")
+fig.update_geos(bgcolor="rgba(0,0,0,0)", showland=True, landcolor="#EEF2F8", subunitcolor="#FFFFFF")
+st.plotly_chart(style_fig(fig, 620).update_layout(
+    margin=dict(l=0, r=0, t=10, b=0),
+    legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.02, yanchor="top", title=None, font=dict(size=12))),
+    width="stretch")
