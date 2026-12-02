@@ -12,34 +12,39 @@
 An end-to-end machine-learning system that flags fraudulent card transactions in real time. It covers the whole path:
 **EDA notebook → feature engineering → model selection → FastAPI scoring service → interactive Streamlit dashboard → Docker → GitHub Actions CI/CD → AWS EC2 → Databricks (PySpark, MLflow, Unity Catalog)**.
 
+**🔴 Live demo:** [dashboard](http://13.49.158.80:8501) · [API docs](http://13.49.158.80:8000/docs) (AWS EC2)
+
 ![Dashboard overview](docs/images/overview.png)
 
 ---
 
 ## Business problem
 
-Card fraud is rare (about 0.6% of transactions) but expensive. Every missed fraud costs the full purchase amount, and every false alarm costs an analyst review and an annoyed customer. A model that labels everything "legit" is 99.4% accurate and completely useless. This project therefore optimises **PR-AUC**, **recall/precision at a business-chosen threshold**, and **the share of fraud dollars caught**.
+Card fraud is rare (about 0.5% of transactions) but expensive. Every missed fraud costs the full purchase amount, and every false alarm costs an analyst review and an annoyed customer. A model that labels everything "legit" is 99.5% accurate and completely useless. This project therefore optimises **PR-AUC**, **recall/precision at a business-chosen threshold**, and **the share of fraud dollars caught**.
 
-## Results (hold-out test period: the most recent 20% of the timeline)
+## Results (real Kaggle data, hold-out test period: the most recent 20% of the timeline)
+
+Trained on the **Kaggle dataset: 1.85 million transactions** (2019–2020, 0.52% fraud) and tested on the last ~5 months, which the model never saw:
 
 | Metric | Value |
 |---|---|
 | Model | Histogram Gradient Boosting (sklearn) |
-| PR-AUC | **0.856** (random baseline = 0.006) |
-| ROC-AUC | 0.994 |
-| Recall / Precision @ threshold 0.66 | **77.5% / 78.3%** |
-| Fraud dollars caught | **87.7%** ($173.8k of $198.3k) |
-| Alerts raised | 0.59% of transactions |
+| PR-AUC | **0.978** (random baseline = 0.005) |
+| ROC-AUC | 0.9995 |
+| Recall / Precision @ threshold 0.82 | **91.4% / 96.8%** |
+| Fraud dollars caught | **95.6%** ($702k of $734k) |
+| False alarms | 41 out of 369,130 legitimate transactions |
+| Alerts raised | 0.34% of transactions |
 
 | Model (validation) | PR-AUC | F1 |
 |---|---|---|
-| Logistic Regression | 0.439 | 0.573 |
-| Random Forest | 0.810 | 0.752 |
-| **Hist Gradient Boosting** | **0.846** | **0.790** |
+| Logistic Regression | 0.361 | 0.513 |
+| Random Forest | 0.962 | 0.923 |
+| **Hist Gradient Boosting** | **0.980** | **0.948** |
 
-The most important signals were 24-hour spend velocity, the amount, the merchant category, the time of day, and how unusual the amount is for that card.
+The strongest signals were the amount, the merchant category, 24-hour spend velocity and the time of day (fraud jumps 25× after 10pm).
 
-> Figures above come from the bundled synthetic dataset. Train on the real Kaggle data (below) and the README numbers can be refreshed from `models/fraud_config.json`.
+> The same pipeline on Databricks (PySpark features, MLflow, Unity Catalog) gives matching results. The live demo and CI use a small bundled sample, so the repo stays light.
 
 ## Architecture
 
@@ -62,8 +67,9 @@ flowchart LR
 
 The schema follows the Kaggle **[Credit Card Transactions Fraud Detection](https://www.kaggle.com/datasets/kartik2112/fraud-detection)** dataset: 1.85M simulated US transactions from 2019–2020, with interpretable columns (amount, merchant category, location, date of birth, timestamp).
 
+- **Real data (used for the results above):** put `fraudTrain.csv` and `fraudTest.csv` in `data/` (they are git-ignored, ~500 MB), then run the two commands below.
 - **Out of the box:** if no data is present, `fraud_detection/data.py` generates a realistic synthetic year with the same columns (≈395k transactions, 0.61% fraud). It models fraud bursts on compromised cards, late-night online spending, "card-testing" micro-charges, and older cardholders being targeted more often. CI and the Docker image therefore need no downloads.
-- **Real data:** put `fraudTrain.csv` and `fraudTest.csv` in `data/`, then run:
+- **Commands:**
   ```bash
   python scripts/prepare_kaggle_data.py
   python -m fraud_detection.train
@@ -142,7 +148,7 @@ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -
   "gender": "F", "dob": "1952-03-14", "lat": 40.71, "long": -74.01, "city_pop": 8336000,
   "merch_lat": 40.2, "merch_long": -74.8,
   "secs_since_last_txn": 600, "txn_count_24h": 4, "amt_sum_24h": 2100, "amt_ratio_to_card_mean": 9.5}'
-# {"fraud_score":0.9977,"is_fraud_pred":1,"risk_level":"HIGH","threshold":0.6621}
+# {"fraud_score":0.9239,"is_fraud_pred":1,"risk_level":"HIGH","threshold":0.8223}
 ```
 
 **Deploy**

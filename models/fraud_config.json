@@ -1,41 +1,41 @@
 {
   "model_name": "hist_gradient_boosting",
-  "threshold": 0.6621,
+  "threshold": 0.8223,
   "risk_bands": {
-    "medium": 0.3311,
-    "high": 0.6621
+    "medium": 0.4112,
+    "high": 0.8223
   },
   "valid_metrics": {
-    "pr_auc": 0.8461,
-    "roc_auc": 0.9932,
-    "precision": 0.8295,
-    "recall": 0.7533,
-    "f1": 0.7895,
-    "tp": 287,
-    "fp": 59,
-    "fn": 94,
-    "tn": 58804,
-    "alert_rate": 0.00584,
-    "fraud_amount_total": 154355.18,
-    "fraud_amount_caught": 130515.35,
-    "fraud_amount_caught_pct": 0.8456,
-    "threshold": 0.6621,
-    "fit_seconds": 6.3
+    "pr_auc": 0.9796,
+    "roc_auc": 0.9994,
+    "precision": 0.9748,
+    "recall": 0.9226,
+    "f1": 0.948,
+    "tp": 1240,
+    "fp": 32,
+    "fn": 104,
+    "tn": 276483,
+    "alert_rate": 0.00458,
+    "fraud_amount_total": 695871.52,
+    "fraud_amount_caught": 675959.56,
+    "fraud_amount_caught_pct": 0.9714,
+    "threshold": 0.8223,
+    "fit_seconds": 26.1
   },
   "test_metrics": {
-    "pr_auc": 0.856,
-    "roc_auc": 0.9944,
-    "precision": 0.7833,
-    "recall": 0.7749,
-    "f1": 0.7791,
-    "tp": 365,
-    "fp": 101,
-    "fn": 106,
-    "tn": 78420,
-    "alert_rate": 0.0059,
-    "fraud_amount_total": 198269.19,
-    "fraud_amount_caught": 173824.51,
-    "fraud_amount_caught_pct": 0.8767
+    "pr_auc": 0.9783,
+    "roc_auc": 0.9995,
+    "precision": 0.9678,
+    "recall": 0.914,
+    "f1": 0.9401,
+    "tp": 1233,
+    "fp": 41,
+    "fn": 116,
+    "tn": 369089,
+    "alert_rate": 0.00344,
+    "fraud_amount_total": 733911.72,
+    "fraud_amount_caught": 701932.0,
+    "fraud_amount_caught_pct": 0.9564
   },
   "input_columns": [
     "trans_date_trans_time",
@@ -56,13 +56,13 @@
     "amt_ratio_to_card_mean"
   ],
   "data_source": "file:transactions.csv",
-  "n_train": 256724,
-  "n_valid": 59244,
-  "n_test": 78992,
+  "n_train": 1204056,
+  "n_valid": 277859,
+  "n_test": 370479,
   "test_period": [
-    "2020-04-17 22:34:21",
-    "2020-06-29 23:58:25"
+    "2020-08-25 01:31:59",
+    "2020-12-31 23:59:34"
   ],
-  "trained_at": "2026-12-02T18:59:41+00:00",
+  "trained_at": "2026-12-02T23:26:09+00:00",
   "sklearn_version": "1.9.1"
 }
