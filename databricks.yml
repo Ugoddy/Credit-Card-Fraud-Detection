@@ -1,0 +1,58 @@
+# Databricks Asset Bundle - deploys the 4 notebooks as one scheduled job.
+#   databricks auth login --host https://<your-workspace>.cloud.databricks.com
+#   databricks bundle validate
+#   databricks bundle deploy
+#   databricks bundle run fraud_pipeline
+bundle:
+  name: credit-card-fraud-detection
+
+sync:
+  exclude:
+    - data/transactions.csv
+    - data/fraudTrain.csv
+    - data/fraudTest.csv
+    - notebooks/*.ipynb
+
+variables:
+  catalog:
+    description: Unity Catalog to write tables and the model to
+    default: workspace
+  schema:
+    default: fraud_detection
+
+resources:
+  jobs:
+    fraud_pipeline:
+      name: "[${bundle.target}] Fraud detection pipeline"
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"   # daily 06:00
+        timezone_id: Europe/London
+        pause_status: PAUSED                     # un-pause in the Jobs UI when ready
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: ingest
+          notebook_task:
+            notebook_path: ./databricks/notebooks/01_ingest.py
+        - task_key: features
+          depends_on: [{task_key: ingest}]
+          notebook_task:
+            notebook_path: ./databricks/notebooks/02_features.py
+        - task_key: train
+          depends_on: [{task_key: features}]
+          notebook_task:
+            notebook_path: ./databricks/notebooks/03_train.py
+        - task_key: batch_score
+          depends_on: [{task_key: train}]
+          notebook_task:
+            notebook_path: ./databricks/notebooks/04_batch_scoring.py
+      # No cluster block = serverless compute (works on Databricks Free Edition).
+      # On a classic workspace, add a job_cluster and set job_cluster_key on each task.
+
+targets:
+  dev:
+    mode: development
+    default: true

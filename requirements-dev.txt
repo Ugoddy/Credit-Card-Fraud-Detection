@@ -1,0 +1,11 @@
+# Notebook, tests and experiment tracking (local development only)
+-r requirements.txt
+pytest==9.1.1
+httpx==0.29.0
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyter
+nbconvert==7.17.2
+ipykernel==7.4.0
+mlflow==3.18.0
+# pyspark==4.3.0   # optional: run the Databricks feature code locally (needs Java 17+)

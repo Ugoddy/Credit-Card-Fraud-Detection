@@ -1,0 +1,4 @@
+pr_auc,roc_auc,precision,recall,f1,tp,fp,fn,tn,alert_rate,fraud_amount_total,fraud_amount_caught,fraud_amount_caught_pct,model,threshold,fit_seconds
+0.8461,0.9932,0.8295,0.7533,0.7895,287,59,94,58804,0.00584,154355.18,130515.35,0.8456,hist_gradient_boosting,0.6621,6.3
+0.8095,0.9892,0.8179,0.6955,0.7518,265,59,116,58804,0.00547,154355.18,125594.56,0.8137,random_forest,0.4287,33.9
+0.4394,0.985,0.5276,0.6273,0.5731,239,214,142,58649,0.00765,154355.18,118221.18,0.7659,logistic_regression,0.991,1.4

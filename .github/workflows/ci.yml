@@ -1,0 +1,51 @@
+# Runs on every push / pull request:
+#   1. unit tests (features, model, API)
+#   2. builds the Docker image and smoke-tests the running API + dashboard
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt pytest httpx
+          pip install -e .
+      - name: Run tests
+        run: pytest -v
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t fraud-detection:ci .
+      - name: Start API and dashboard
+        run: |
+          docker run -d --name api -p 8000:8000 fraud-detection:ci
+          docker run -d --name dash -p 8501:8501 fraud-detection:ci \
+            streamlit run app/streamlit_app.py --server.port=8501 --server.address=0.0.0.0
+          sleep 15
+      - name: Smoke test
+        run: |
+          curl -fsS http://localhost:8000/health
+          curl -fsS -X POST http://localhost:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"trans_date_trans_time":"2020-06-21T01:14:00","category":"shopping_net","amt":950,"gender":"F","dob":"1952-03-14","lat":40.71,"long":-74.01,"city_pop":8336000,"merch_lat":40.2,"merch_long":-74.8,"secs_since_last_txn":600,"txn_count_24h":4,"amt_sum_24h":2100,"amt_ratio_to_card_mean":9.5}' \
+            | tee response.json
+          grep -q '"risk_level":"HIGH"' response.json
+          curl -fsS http://localhost:8501/_stcore/health
+      - name: Logs on failure
+        if: failure()
+        run: docker logs api; docker logs dash

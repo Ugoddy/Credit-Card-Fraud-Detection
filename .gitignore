@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+build/
+mlruns/
+mlflow.db
+spark-warehouse/
+metastore_db/
+derby.log
+.DS_Store
+# large data - regenerate with `python -m fraud_detection.train` or download from Kaggle
+data/transactions.csv
+data/fraudTrain.csv
+data/fraudTest.csv
+data/*.zip
+.databricks/

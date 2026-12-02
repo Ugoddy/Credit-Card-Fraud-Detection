@@ -1,0 +1,68 @@
+{
+  "model_name": "hist_gradient_boosting",
+  "threshold": 0.6621,
+  "risk_bands": {
+    "medium": 0.3311,
+    "high": 0.6621
+  },
+  "valid_metrics": {
+    "pr_auc": 0.8461,
+    "roc_auc": 0.9932,
+    "precision": 0.8295,
+    "recall": 0.7533,
+    "f1": 0.7895,
+    "tp": 287,
+    "fp": 59,
+    "fn": 94,
+    "tn": 58804,
+    "alert_rate": 0.00584,
+    "fraud_amount_total": 154355.18,
+    "fraud_amount_caught": 130515.35,
+    "fraud_amount_caught_pct": 0.8456,
+    "threshold": 0.6621,
+    "fit_seconds": 6.3
+  },
+  "test_metrics": {
+    "pr_auc": 0.856,
+    "roc_auc": 0.9944,
+    "precision": 0.7833,
+    "recall": 0.7749,
+    "f1": 0.7791,
+    "tp": 365,
+    "fp": 101,
+    "fn": 106,
+    "tn": 78420,
+    "alert_rate": 0.0059,
+    "fraud_amount_total": 198269.19,
+    "fraud_amount_caught": 173824.51,
+    "fraud_amount_caught_pct": 0.8767
+  },
+  "input_columns": [
+    "trans_date_trans_time",
+    "category",
+    "amt",
+    "gender",
+    "dob",
+    "lat",
+    "long",
+    "city_pop",
+    "merch_lat",
+    "merch_long"
+  ],
+  "history_features": [
+    "secs_since_last_txn",
+    "txn_count_24h",
+    "amt_sum_24h",
+    "amt_ratio_to_card_mean"
+  ],
+  "data_source": "file:transactions.csv",
+  "n_train": 256724,
+  "n_valid": 59244,
+  "n_test": 78992,
+  "test_period": [
+    "2020-04-17 22:34:21",
+    "2020-06-29 23:58:25"
+  ],
+  "trained_at": "2026-12-02T18:59:41+00:00",
+  "sklearn_version": "1.9.1"
+}

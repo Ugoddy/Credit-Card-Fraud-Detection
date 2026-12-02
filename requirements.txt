@@ -1,0 +1,11 @@
+# Runtime: model, API and dashboard (installed in the Docker image)
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+joblib==1.6.0
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+pydantic==2.13.5
+streamlit==1.68.0
+plotly==7.2.0
+requests==2.34.2

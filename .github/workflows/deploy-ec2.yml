@@ -1,0 +1,30 @@
+# Manual deployment to your EC2 server (Actions tab -> "Deploy to AWS EC2" -> Run workflow).
+# Needs three repository secrets (Settings -> Secrets and variables -> Actions):
+#   EC2_HOST     - public IP or DNS of the instance
+#   EC2_USER     - "ec2-user" (Amazon Linux) or "ubuntu"
+#   EC2_SSH_KEY  - full contents of your .pem key file
+name: Deploy to AWS EC2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull latest code and restart containers on EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            REPO=https://github.com/${{ github.repository }}.git
+            if [ ! -d ~/fraud-app ]; then git clone "$REPO" ~/fraud-app; fi
+            cd ~/fraud-app
+            git fetch origin main && git reset --hard origin/main
+            docker compose up --build -d
+            docker image prune -f
+            sleep 15
+            curl -fsS http://localhost:8000/health
